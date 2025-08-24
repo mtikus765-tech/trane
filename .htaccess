@@ -1,0 +1,2 @@
+# Redirect to login if directory listing is attempted
+Options -Indexes

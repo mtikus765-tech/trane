@@ -1,0 +1,52 @@
+-- Schema untuk Desa Admin
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('admin','operator') NOT NULL DEFAULT 'operator',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS warga (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nik VARCHAR(32) NOT NULL UNIQUE,
+  nama VARCHAR(120) NOT NULL,
+  alamat VARCHAR(255),
+  tgl_lahir DATE,
+  pekerjaan VARCHAR(100),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS surat (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  jenis_surat VARCHAR(120) NOT NULL,
+  tanggal DATE,
+  warga_id INT,
+  keterangan TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_surat_warga FOREIGN KEY (warga_id) REFERENCES warga(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS pengumuman (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  judul VARCHAR(180) NOT NULL,
+  isi TEXT,
+  tanggal DATE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS keuangan (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  bulan TINYINT NOT NULL,
+  tahun INT NOT NULL,
+  pemasukan DECIMAL(15,2) DEFAULT 0,
+  pengeluaran DECIMAL(15,2) DEFAULT 0,
+  saldo DECIMAL(15,2) GENERATED ALWAYS AS (pemasukan - pengeluaran) STORED,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Seed admin
+INSERT INTO users(nama,email,password_hash,role) VALUES
+('Administrator','admin@desa.local', '$2y$10$79mLqP1y0x0v1z2rYd8nHe9QX1m2L1Q8W3tqT0m3b5l8Oz1QeYF6u', 'admin');
+-- password untuk akun di atas: admin123
